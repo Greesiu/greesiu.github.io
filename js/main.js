@@ -354,7 +354,7 @@ var I18N = {
       return encodeURIComponent(NAVER_APP_WEB);
     }
 
-    function naverDirectionsWebUrl() {
+    function naverDesktopDirectionsWebUrl() {
       var dest =
         NAVER_VENUE.lng +
         "," +
@@ -365,6 +365,10 @@ var I18N = {
         NAVER_VENUE.placeId +
         ",,";
       return "https://map.naver.com/p/directions/-/" + dest + "/-/car";
+    }
+
+    function naverMobilePlaceWebUrl() {
+      return "https://m.place.naver.com/place/" + NAVER_VENUE.placeId + "/location";
     }
 
     function naverRouteScheme() {
@@ -389,20 +393,27 @@ var I18N = {
     }
 
     function openIosNaverDirections(inApp) {
-      var web = naverDirectionsWebUrl();
+      var mobileWeb = naverMobilePlaceWebUrl();
+      var stopFallback = false;
+      function stop() {
+        stopFallback = true;
+      }
+      window.addEventListener("pagehide", stop, { once: true });
+      window.addEventListener("blur", stop, { once: true });
+
       window.location.href = naverRouteScheme();
 
       window.setTimeout(function () {
-        if (document.visibilityState !== "visible") return;
+        if (stopFallback || document.visibilityState !== "visible") return;
         window.location.href = naverPlaceScheme();
-      }, inApp ? 2000 : 1800);
+      }, 2000);
 
       window.setTimeout(
         function () {
-          if (document.visibilityState !== "visible") return;
-          window.location.href = web;
+          if (stopFallback || document.visibilityState !== "visible") return;
+          window.location.href = mobileWeb;
         },
-        inApp ? 5200 : 3200
+        inApp ? 5500 : 8000
       );
     }
 
@@ -412,9 +423,10 @@ var I18N = {
 
       var ua = navigator.userAgent || "";
       var flags = naverUaFlags(ua);
-      var web = naverDirectionsWebUrl();
+      var desktopWeb = naverDesktopDirectionsWebUrl();
+      var mobileWeb = naverMobilePlaceWebUrl();
 
-      link.href = web;
+      link.href = flags.ios || flags.android ? mobileWeb : desktopWeb;
 
       if (!flags.android && !flags.ios) {
         link.setAttribute("target", "_blank");
@@ -442,7 +454,7 @@ var I18N = {
             "&appname=" +
             naverAppNameParam() +
             "#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=" +
-            encodeURIComponent(web) +
+            encodeURIComponent(mobileWeb) +
             ";end";
           window.location.href = intent;
           return;
