@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.embedded.html
+_skeleton.html
+__pycache__/
+*.pyc
+.idea/
+.vscode/
