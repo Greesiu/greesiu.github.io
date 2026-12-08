@@ -10,6 +10,7 @@ var I18N = {
         stat3Label: "무료주차 · 반려동반",
         ctaNaver: "네이버 예약하기",
         ctaInsta: "인스타그램 보기",
+        ctaMap: "네이버지도",
         sigTitle: "그리시유 <span>시그니처</span>",
         sigBadge: "100% 1:1 예약제",
         m1Title: "눈시림 없는 LED 속눈썹연장",
@@ -79,6 +80,7 @@ var I18N = {
         stat3Label: "Free Parking · Pet Friendly",
         ctaNaver: "Book on Naver",
         ctaInsta: "Instagram",
+        ctaMap: "Naver Map",
         sigTitle: "GREESIU <span>Signature</span>",
         sigBadge: "100% Reservation",
         m1Title: "Zero-Sting LED Lash Extension",
@@ -148,6 +150,7 @@ var I18N = {
         stat3Label: "無料駐車・ペット同伴可",
         ctaNaver: "Naverで予約",
         ctaInsta: "Instagramを見る",
+        ctaMap: "Naverマップ",
         sigTitle: "GREESIU <span>シグネチャー</span>",
         sigBadge: "完全予約制",
         m1Title: "しみないLEDまつげエクステ",
@@ -217,6 +220,7 @@ var I18N = {
         stat3Label: "免费停车 · 宠物友好",
         ctaNaver: "Naver 预约",
         ctaInsta: "查看 Instagram",
+        ctaMap: "Naver 地图",
         sigTitle: "GREESIU <span>招牌项目</span>",
         sigBadge: "100% 预约制",
         m1Title: "无刺激 LED 美睫嫁接",
@@ -327,6 +331,78 @@ var I18N = {
       capEl.textContent = caption || "";
       modal.classList.add("open");
     }
+
+    var NAVER_VENUE = {
+      lat: 37.507579,
+      lng: 127.092467,
+      name: "그리시유뷰티 잠실점",
+    };
+
+    function naverDirectionsWebUrl() {
+      var dname = encodeURIComponent(NAVER_VENUE.name);
+      return (
+        "https://map.naver.com/v5/directions/-/-/" +
+        NAVER_VENUE.lng +
+        "," +
+        NAVER_VENUE.lat +
+        "," +
+        dname +
+        "/-/car"
+      );
+    }
+
+    function bindNaverMapLink() {
+      var link = document.getElementById("cta-naver-map");
+      if (!link) return;
+
+      link.addEventListener("click", function (event) {
+        var ua = navigator.userAgent || "";
+        var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+        if (!isMobile) return;
+
+        event.preventDefault();
+        var web = naverDirectionsWebUrl();
+        var dname = encodeURIComponent(NAVER_VENUE.name);
+        var appname = encodeURIComponent(location.origin + location.pathname || "https://greesiu.github.io/");
+        var scheme =
+          "nmap://route/car?dlat=" +
+          NAVER_VENUE.lat +
+          "&dlng=" +
+          NAVER_VENUE.lng +
+          "&dname=" +
+          dname +
+          "&appname=" +
+          appname;
+
+        if (/Android/i.test(ua)) {
+          var intent =
+            "intent://route/car?dlat=" +
+            NAVER_VENUE.lat +
+            "&dlng=" +
+            NAVER_VENUE.lng +
+            "&dname=" +
+            dname +
+            "&appname=" +
+            appname +
+            "#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=" +
+            encodeURIComponent(web) +
+            ";end";
+          location.href = intent;
+          return;
+        }
+
+        var iframe = document.createElement("iframe");
+        iframe.style.display = "none";
+        iframe.src = scheme;
+        document.body.appendChild(iframe);
+        window.setTimeout(function () {
+          document.body.removeChild(iframe);
+          location.href = web;
+        }, 1200);
+      });
+    }
+
+    bindNaverMapLink();
 
     function closeModal() {
       var modal = document.getElementById("lightbox");

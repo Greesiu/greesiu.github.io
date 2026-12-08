@@ -7,7 +7,7 @@ Static landing page optimized for GitHub Pages.
 ```
 index.html       page markup (~19KB)
 css/styles.css   styles
-js/main.js       i18n + lightbox
+js/main.js       i18n + lightbox + Naver Map directions link
 images/          WebP photos + MP4 clips
 ```
 
@@ -24,3 +24,4 @@ images/          WebP photos + MP4 clips
 ```bash
 npx serve .
 ```
+
