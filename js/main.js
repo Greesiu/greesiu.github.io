@@ -333,72 +333,125 @@ var I18N = {
     }
 
     var NAVER_VENUE = {
+      placeId: "1460886389",
       lat: 37.507579,
       lng: 127.092467,
       name: "그리시유뷰티 잠실점",
     };
+    var NAVER_APP_WEB = "https://greesiu.github.io/";
+
+    function naverUaFlags(ua) {
+      ua = ua || "";
+      return {
+        ios: /iPhone|iPad|iPod/i.test(ua),
+        android: /Android/i.test(ua),
+        inApp:
+          /Instagram|FBAN|FBAV|Line\/|KAKAOTALK|Twitter|Snapchat|TTWebView/i.test(ua),
+      };
+    }
+
+    function naverAppNameParam() {
+      return encodeURIComponent(NAVER_APP_WEB);
+    }
 
     function naverDirectionsWebUrl() {
-      var dname = encodeURIComponent(NAVER_VENUE.name);
+      var label = encodeURIComponent(NAVER_VENUE.name);
       return (
-        "https://map.naver.com/v5/directions/-/-/" +
+        "https://map.naver.com/p/directions/-/-/" +
         NAVER_VENUE.lng +
         "," +
         NAVER_VENUE.lat +
         "," +
-        dname +
+        label +
         "/-/car"
       );
+    }
+
+    function naverRouteScheme() {
+      return (
+        "nmap://route/car?dlat=" +
+        NAVER_VENUE.lat +
+        "&dlng=" +
+        NAVER_VENUE.lng +
+        "&dname=" +
+        encodeURIComponent(NAVER_VENUE.name) +
+        "&decoords=" +
+        NAVER_VENUE.lat +
+        "," +
+        NAVER_VENUE.lng +
+        "&appname=" +
+        naverAppNameParam()
+      );
+    }
+
+    function naverPlaceScheme() {
+      return "nmap://place?id=" + NAVER_VENUE.placeId + "&appname=" + naverAppNameParam();
+    }
+
+    function openIosInAppNaverDirections() {
+      var routeScheme = naverRouteScheme();
+      var placeScheme = naverPlaceScheme();
+      var started = Date.now();
+      window.location.href = routeScheme;
+      window.setTimeout(function () {
+        if (document.visibilityState !== "visible" || Date.now() - started > 6000) return;
+        window.location.href = placeScheme;
+      }, 2000);
     }
 
     function bindNaverMapLink() {
       var link = document.getElementById("cta-naver-map");
       if (!link) return;
 
+      var ua = navigator.userAgent || "";
+      var flags = naverUaFlags(ua);
+      var web = naverDirectionsWebUrl();
+
+      link.href = web;
+
+      if (flags.ios && !flags.inApp) {
+        link.removeAttribute("target");
+        return;
+      }
+
+      if (!flags.android && !flags.inApp) {
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+        return;
+      }
+
+      link.removeAttribute("target");
+
       link.addEventListener("click", function (event) {
-        var ua = navigator.userAgent || "";
-        var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
-        if (!isMobile) return;
-
         event.preventDefault();
-        var web = naverDirectionsWebUrl();
-        var dname = encodeURIComponent(NAVER_VENUE.name);
-        var appname = encodeURIComponent(location.origin + location.pathname || "https://greesiu.github.io/");
-        var scheme =
-          "nmap://route/car?dlat=" +
-          NAVER_VENUE.lat +
-          "&dlng=" +
-          NAVER_VENUE.lng +
-          "&dname=" +
-          dname +
-          "&appname=" +
-          appname;
 
-        if (/Android/i.test(ua)) {
+        if (flags.android) {
           var intent =
             "intent://route/car?dlat=" +
             NAVER_VENUE.lat +
             "&dlng=" +
             NAVER_VENUE.lng +
             "&dname=" +
-            dname +
+            encodeURIComponent(NAVER_VENUE.name) +
+            "&decoords=" +
+            NAVER_VENUE.lat +
+            "," +
+            NAVER_VENUE.lng +
             "&appname=" +
-            appname +
+            naverAppNameParam() +
             "#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=" +
             encodeURIComponent(web) +
             ";end";
-          location.href = intent;
+          window.location.href = intent;
           return;
         }
 
-        var iframe = document.createElement("iframe");
-        iframe.style.display = "none";
-        iframe.src = scheme;
-        document.body.appendChild(iframe);
-        window.setTimeout(function () {
-          document.body.removeChild(iframe);
-          location.href = web;
-        }, 1200);
+        if (flags.ios && flags.inApp) {
+          openIosInAppNaverDirections();
+          return;
+        }
+
+        window.location.href = web;
       });
     }
 
