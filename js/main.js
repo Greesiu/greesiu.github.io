@@ -388,15 +388,22 @@ var I18N = {
       return "nmap://place?id=" + NAVER_VENUE.placeId + "&appname=" + naverAppNameParam();
     }
 
-    function openIosInAppNaverDirections() {
-      var routeScheme = naverRouteScheme();
-      var placeScheme = naverPlaceScheme();
-      var started = Date.now();
-      window.location.href = routeScheme;
+    function openIosNaverDirections(inApp) {
+      var web = naverDirectionsWebUrl();
+      window.location.href = naverRouteScheme();
+
       window.setTimeout(function () {
-        if (document.visibilityState !== "visible" || Date.now() - started > 6000) return;
-        window.location.href = placeScheme;
-      }, 2000);
+        if (document.visibilityState !== "visible") return;
+        window.location.href = naverPlaceScheme();
+      }, inApp ? 2000 : 1800);
+
+      window.setTimeout(
+        function () {
+          if (document.visibilityState !== "visible") return;
+          window.location.href = web;
+        },
+        inApp ? 5200 : 3200
+      );
     }
 
     function bindNaverMapLink() {
@@ -409,12 +416,7 @@ var I18N = {
 
       link.href = web;
 
-      if (flags.ios && !flags.inApp) {
-        link.removeAttribute("target");
-        return;
-      }
-
-      if (!flags.android && !flags.inApp) {
+      if (!flags.android && !flags.ios) {
         link.setAttribute("target", "_blank");
         link.setAttribute("rel", "noopener noreferrer");
         return;
@@ -446,12 +448,9 @@ var I18N = {
           return;
         }
 
-        if (flags.ios && flags.inApp) {
-          openIosInAppNaverDirections();
-          return;
+        if (flags.ios) {
+          openIosNaverDirections(flags.inApp);
         }
-
-        window.location.href = web;
       });
     }
 
