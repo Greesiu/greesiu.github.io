@@ -355,16 +355,16 @@ var I18N = {
     }
 
     function naverDirectionsWebUrl() {
-      var label = encodeURIComponent(NAVER_VENUE.name);
-      return (
-        "https://map.naver.com/p/directions/-/-/" +
+      var dest =
         NAVER_VENUE.lng +
         "," +
         NAVER_VENUE.lat +
         "," +
-        label +
-        "/-/car"
-      );
+        encodeURIComponent(NAVER_VENUE.name) +
+        "," +
+        NAVER_VENUE.placeId +
+        ",,";
+      return "https://map.naver.com/p/directions/-/" + dest + "/-/car";
     }
 
     function naverRouteScheme() {
