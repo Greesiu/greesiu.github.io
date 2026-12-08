@@ -202,23 +202,28 @@
 
     /* CTA Buttons */
     .cta-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
       margin-bottom: 30px;
     }
 
     .cta-btn {
+      flex: 1 1 0;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 48px;
-      padding: 10px 8px;
+      padding: 8px 4px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
       text-decoration: none;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      word-break: keep-all;
       transition: transform 0.14s ease, opacity 0.14s ease;
     }
 
